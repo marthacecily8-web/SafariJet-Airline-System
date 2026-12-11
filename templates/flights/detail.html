@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ flight.flight_number }} {{ flight.origin.code }} to {{ flight.destination.code }} - SafariJet{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container">
+  <p class="eyebrow">Flight {{ flight.flight_number }}</p>
+  <h1>{{ flight.origin.city }} → {{ flight.destination.city }}</h1>
+  <p>{{ flight.departure_time|date:"l, d F Y" }}</p>
+</div></section>
+<section class="container section two-col">
+  <div class="panel">
+    <div class="route-big">
+      <div><strong>{{ flight.departure_time|time:"H:i" }}</strong><span>{{ flight.origin.name }}</span><em>{{ flight.origin.code }}</em></div>
+      <div class="fc-line"><small>{{ flight.duration_display }}</small><span></span><small>{{ flight.aircraft }}</small></div>
+      <div><strong>{{ flight.arrival_time|time:"H:i" }}</strong><span>{{ flight.destination.name }}</span><em>{{ flight.destination.code }}</em></div>
+    </div>
+    <dl class="facts">
+      <div><dt>Status</dt><dd><span class="badge badge-{{ flight.status|lower }}">{{ flight.get_status_display }}</span></dd></div>
+      <div><dt>Seats left</dt><dd>{{ flight.seats_available }} of {{ flight.seats_total }}</dd></div>
+      <div><dt>Baggage</dt><dd>1 × 23 kg checked + 7 kg cabin</dd></div>
+    </dl>
+  </div>
+  <aside class="panel">
+    <h3>Choose your cabin</h3>
+    {% if flight.is_bookable %}
+    <form method="get" action="{% url 'bookings:book' flight.pk %}" class="stack">
+      <label class="choice"><input type="radio" name="cabin" value="ECONOMY" checked>
+        <span><b>Economy</b><small>Snack &amp; drink</small></span><strong>KES {{ flight.economy_price|floatformat:0 }}</strong></label>
+      <label class="choice"><input type="radio" name="cabin" value="BUSINESS">
+        <span><b>Business</b><small>Priority boarding, lounge, meal</small></span><strong>KES {{ flight.business_price|floatformat:0 }}</strong></label>
+      <label>Passengers
+        <select name="passengers">{% for i in "123456789" %}<option value="{{ i }}">{{ i }}</option>{% endfor %}</select>
+      </label>
+      <button class="btn btn-primary btn-lg" type="submit">Continue to booking</button>
+    </form>
+    {% else %}
+      <div class="alert alert-error">This flight can't be booked right now.</div>
+    {% endif %}
+  </aside>
+</section>
+{% endblock %}

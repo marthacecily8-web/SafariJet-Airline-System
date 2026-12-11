@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Booking {{ booking.reference }} - SafariJet{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container">
+  <p class="eyebrow">Booking reference</p><h1>{{ booking.reference }}</h1>
+  <span class="status status-{{ booking.status|lower }}">{{ booking.get_status_display }}</span>
+</div></section>
+<section class="container section two-col">
+  <div class="stack">
+    <div class="panel">
+      {% with f=booking.flight %}
+      <div class="route-big">
+        <div><strong>{{ f.departure_time|time:"H:i" }}</strong><span>{{ f.origin.city }}</span><em>{{ f.origin.code }}</em></div>
+        <div class="fc-line"><small>{{ f.duration_display }}</small><span></span><small>{{ f.flight_number }}</small></div>
+        <div><strong>{{ f.arrival_time|time:"H:i" }}</strong><span>{{ f.destination.city }}</span><em>{{ f.destination.code }}</em></div>
+      </div>
+      <p class="center muted">{{ f.departure_time|date:"l, d F Y" }} · {{ booking.get_cabin_display }}</p>
+      {% endwith %}
+    </div>
+    <div class="panel"><h3>Passengers</h3>
+      <ul class="plain">{% for p in booking.passengers.all %}<li><b>{{ p.full_name }}</b> <span class="muted">ID {{ p.id_number }}</span></li>{% endfor %}</ul>
+    </div>
+    {% if booking.payments.all %}
+    <div class="panel"><h3>Payments</h3>
+      <table class="table"><thead><tr><th>Date</th><th>Phone</th><th>Amount</th><th>Receipt</th><th>Status</th></tr></thead><tbody>
+      {% for p in booking.payments.all %}<tr><td>{{ p.created_at|date:"d M H:i" }}</td><td>{{ p.phone }}</td><td>KES {{ p.amount }}</td><td>{{ p.mpesa_receipt|default:"-" }}</td><td><span class="status status-{{ p.status|lower }}">{{ p.get_status_display }}</span></td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+    {% endif %}
+  </div>
+  <aside class="panel stack">
+    <div class="sum-row total"><span>Total</span><span>KES {{ booking.total_amount|floatformat:0 }}</span></div>
+    {% if booking.status == "CONFIRMED" %}
+      <a class="btn btn-primary btn-lg" href="{% url 'bookings:ticket' booking.reference %}">View e-ticket</a>
+    {% elif booking.can_pay %}
+      <a class="btn btn-primary btn-lg" href="{% url 'payments:pay' booking.reference %}">Pay with M-Pesa</a>
+    {% endif %}
+    {% if booking.can_cancel %}
+    <form method="post" action="{% url 'bookings:cancel' booking.reference %}" data-confirm="Cancel this booking and release the seats?">{% csrf_token %}
+      <button class="btn btn-danger btn-block" type="submit">Cancel booking</button></form>
+    {% endif %}
+  </aside>
+</section>
+{% endblock %}

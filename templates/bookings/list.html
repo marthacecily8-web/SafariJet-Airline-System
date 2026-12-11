@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}My trips - SafariJet{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><h1>My trips</h1><p>All your SafariJet bookings</p></div></section>
+<section class="container section">
+  {% for b in bookings %}
+  <a class="booking-row" href="{% url 'bookings:detail' b.reference %}">
+    <div><span class="badge">{{ b.reference }}</span>
+      <h3>{{ b.flight.origin.city }} → {{ b.flight.destination.city }}</h3>
+      <p class="muted">{{ b.flight.departure_time|date:"D, d M Y · H:i" }} · {{ b.passengers.count }} passenger{{ b.passengers.count|pluralize }} · {{ b.get_cabin_display }}</p></div>
+    <div class="right"><span class="status status-{{ b.status|lower }}">{{ b.get_status_display }}</span><strong>KES {{ b.total_amount|floatformat:0 }}</strong></div>
+  </a>
+  {% empty %}
+  <div class="empty center"><div class="big-emoji">🧳</div><p>No trips yet.</p><a class="btn btn-primary" href="{% url 'flights:search' %}">Find a flight</a></div>
+  {% endfor %}
+</section>
+{% endblock %}

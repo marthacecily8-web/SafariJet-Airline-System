@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Search flights - SafariJet{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><h1>Find your flight</h1><p>Live results from the SafariJet API</p></div></section>
+<section class="container section">
+  {{ airports|json_script:"airports-data" }}
+  <div id="flight-search-root" data-today="{{ today }}" data-api="/api/flights/" data-book-url="/bookings/book/" data-detail-url="/flights/">
+    <noscript>Please enable JavaScript to search flights.</noscript>
+    <div class="empty">Loading search…</div>
+  </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script type="text/babel" data-presets="react" src="{% static 'js/flight-search.jsx' %}"></script>
+{% endblock %}

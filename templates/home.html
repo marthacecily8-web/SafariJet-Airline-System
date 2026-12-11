@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-sun"></div>
+  <div class="container hero-inner">
+    <p class="eyebrow">Karibu aboard ✈</p>
+    <h1>Fly Kenya &amp; East Africa<br>with <span class="accent">SafariJet</span></h1>
+    <p class="lead">From Nairobi to the coast, the Mara to Zanzibar. Book in minutes and pay with M-Pesa.</p>
+
+    <form class="search-card" action="{% url 'flights:search' %}" method="get">
+      <label>From
+        <select name="origin" required>
+          {% for a in airports %}<option value="{{ a.code }}" {% if a.code == "NBO" %}selected{% endif %}>{{ a.city }} ({{ a.code }})</option>{% endfor %}
+        </select>
+      </label>
+      <label>To
+        <select name="destination" required>
+          {% for a in airports %}<option value="{{ a.code }}" {% if a.code == "MBA" %}selected{% endif %}>{{ a.city }} ({{ a.code }})</option>{% endfor %}
+        </select>
+      </label>
+      <label>Date <input type="date" name="date" min="{{ today }}" value="{{ today }}" required></label>
+      <label>Passengers
+        <select name="passengers">{% for i in "123456789" %}<option value="{{ i }}">{{ i }}</option>{% endfor %}</select>
+      </label>
+      <button class="btn btn-primary btn-lg" type="submit">Search flights</button>
+    </form>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-head">
+    <div><h2>Best deals right now</h2><p class="muted">Cheapest upcoming departures</p></div>
+    <a href="{% url 'flights:search' %}" class="btn btn-ghost">See all flights →</a>
+  </div>
+  {% if deals %}
+    <div class="flight-list">{% for flight in deals %}{% include "flights/_flight_card.html" %}{% endfor %}</div>
+  {% else %}
+    <div class="empty">No flights yet. Run <code>python manage.py seed_data</code> to add demo flights.</div>
+  {% endif %}
+</section>
+
+<section class="features">
+  <div class="container grid-3">
+    <div class="feature"><div class="icon">📱</div><h3>Pay with M-Pesa</h3><p>Get an instant prompt on your phone. Enter your PIN and you're confirmed in seconds.</p></div>
+    <div class="feature"><div class="icon">🎫</div><h3>Instant e-tickets</h3><p>Your boarding details are ready as soon as payment lands. Print or show on your phone.</p></div>
+    <div class="feature"><div class="icon">🌍</div><h3>East Africa network</h3><p>Coast, lakes and national parks, plus Zanzibar, Dar, Kigali, Entebbe and Kilimanjaro.</p></div>
+  </div>
+</section>
+{% endblock %}

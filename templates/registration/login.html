@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Log in - SafariJet{% endblock %}
+{% block content %}
+<section class="container narrow section">
+  <div class="panel auth">
+    <h1>Welcome back</h1>
+    <p class="muted">Log in to manage your trips.</p>
+    <form method="post" class="stack">{% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+      <label>Username<input type="text" name="username" value="{{ form.username.value|default:'' }}" autocomplete="username" required autofocus></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+      <input type="hidden" name="next" value="{{ request.GET.next }}">
+      <button class="btn btn-primary btn-lg" type="submit">Log in</button>
+    </form>
+    <p class="muted center">New here? <a href="{% url 'accounts:register' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}

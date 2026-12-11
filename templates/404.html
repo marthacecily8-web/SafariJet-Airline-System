@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Page not found - SafariJet{% endblock %}
+{% block content %}
+<section class="container narrow center section">
+  <div class="big-emoji">🦒</div>
+  <h1>This runway doesn't exist</h1>
+  <p class="muted">The page you're looking for took off without us.</p>
+  <a class="btn btn-primary" href="{% url 'flights:home' %}">Back to home</a>
+</section>
+{% endblock %}

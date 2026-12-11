@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Sign up - SafariJet{% endblock %}
+{% block content %}
+<section class="container narrow section">
+  <div class="panel auth">
+    <h1>Create your account</h1>
+    <p class="muted">It takes under a minute.</p>
+    <form method="post" class="stack">{% csrf_token %}
+      {% for field in form %}
+        <label>{{ field.label }}{{ field }}
+          {% for e in field.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+          {% if field.help_text and field.name == "username" %}<small class="muted">Letters, digits and @/./+/-/_ only.</small>{% endif %}
+        </label>
+      {% endfor %}
+      <button class="btn btn-primary btn-lg" type="submit">Sign up</button>
+    </form>
+    <p class="muted center">Already registered? <a href="{% url 'accounts:login' %}">Log in</a></p>
+  </div>
+</section>
+{% endblock %}

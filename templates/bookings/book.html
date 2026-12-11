@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Book {{ flight.flight_number }} - SafariJet{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><h1>Passenger details</h1><p>{{ flight.origin.city }} → {{ flight.destination.city }} · {{ flight.departure_time|date:"D, d M Y" }} · {{ flight.departure_time|time:"H:i" }}</p></div></section>
+<section class="container section two-col">
+  <form method="post" class="panel stack" id="booking-form"
+        data-economy="{{ flight.economy_price|floatformat:0 }}" data-business="{{ flight.business_price|floatformat:0 }}"
+        data-seats="{{ flight.seats_available }}" data-max="{{ max_passengers }}">
+    {% csrf_token %}
+    <h3>Cabin &amp; contact</h3>
+    <div class="row">
+      <label>Cabin class
+        <select name="cabin" id="cabin">
+          <option value="ECONOMY" {% if form.cabin.value == "ECONOMY" %}selected{% endif %}>Economy</option>
+          <option value="BUSINESS" {% if form.cabin.value == "BUSINESS" %}selected{% endif %}>Business</option>
+        </select>
+      </label>
+      <label>M-Pesa phone number
+        <input type="tel" name="contact_phone" placeholder="0712 345 678" value="{{ form.contact_phone.value|default:'' }}" required>
+        {% for e in form.contact_phone.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
+      </label>
+    </div>
+
+    <div class="section-head tight"><h3>Passengers</h3><button type="button" class="btn btn-ghost btn-sm" id="add-passenger">+ Add passenger</button></div>
+    <div id="passenger-list">
+      {% for p in passengers %}
+      <div class="passenger-row">
+        <div class="pr-head"><b>Passenger <span class="pr-num">{{ forloop.counter }}</span></b><button type="button" class="link-btn" data-remove>Remove</button></div>
+        <div class="row">
+          <label>Full name (as on ID)<input type="text" name="full_name" value="{{ p.full_name }}" required></label>
+          <label>National ID / Passport<input type="text" name="id_number" value="{{ p.id_number }}" required></label>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <template id="passenger-template">
+      <div class="passenger-row">
+        <div class="pr-head"><b>Passenger <span class="pr-num"></span></b><button type="button" class="link-btn" data-remove>Remove</button></div>
+        <div class="row">
+          <label>Full name (as on ID)<input type="text" name="full_name" required></label>
+          <label>National ID / Passport<input type="text" name="id_number" required></label>
+        </div>
+      </div>
+    </template>
+    <button class="btn btn-primary btn-lg" type="submit">Reserve &amp; continue to payment</button>
+    <p class="muted small">Seats are held for 30 minutes while you pay.</p>
+  </form>
+
+  <aside class="panel summary">
+    <h3>Trip summary</h3>
+    <p><b>{{ flight.flight_number }}</b> · {{ flight.origin.code }} → {{ flight.destination.code }}</p>
+    <p class="muted">{{ flight.departure_time|date:"D, d M Y" }} · {{ flight.departure_time|time:"H:i" }}</p>
+    <hr>
+    <div class="sum-row"><span>Fare per passenger</span><span id="sum-fare">-</span></div>
+    <div class="sum-row"><span>Passengers</span><span id="sum-count">-</span></div>
+    <div class="sum-row total"><span>Total</span><span id="sum-total">-</span></div>
+    <p class="muted small" id="seat-warning" hidden></p>
+  </aside>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/booking.js' %}"></script>{% endblock %}

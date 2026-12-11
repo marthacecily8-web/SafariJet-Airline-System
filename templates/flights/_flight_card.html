@@ -1,0 +1,16 @@
+<article class="flight-card">
+  <div class="fc-route">
+    <div><strong class="time">{{ flight.departure_time|time:"H:i" }}</strong><span class="code">{{ flight.origin.code }}</span><small>{{ flight.origin.city }}</small></div>
+    <div class="fc-line"><small>{{ flight.duration_display }}</small><span></span><small>Nonstop</small></div>
+    <div><strong class="time">{{ flight.arrival_time|time:"H:i" }}</strong><span class="code">{{ flight.destination.code }}</span><small>{{ flight.destination.city }}</small></div>
+  </div>
+  <div class="fc-meta">
+    <span class="badge">{{ flight.flight_number }}</span>
+    <span class="muted">{{ flight.departure_time|date:"D, d M" }}</span>
+    <span class="muted">{{ flight.seats_available }} seats left</span>
+  </div>
+  <div class="fc-action">
+    <div class="price"><small>from</small> KES {{ flight.economy_price|floatformat:0 }}</div>
+    <a class="btn btn-primary" href="{% url 'flights:detail' flight.pk %}">View flight</a>
+  </div>
+</article>

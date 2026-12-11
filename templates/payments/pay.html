@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Pay for {{ booking.reference }} - SafariJet{% endblock %}
+{% block content %}
+<section class="page-head"><div class="container"><h1>Pay with M-Pesa</h1><p>Booking {{ booking.reference }}</p></div></section>
+<section class="container section two-col">
+  <div class="panel" id="pay-box"
+       data-reference="{{ booking.reference }}"
+       data-stk-url="{% url 'api-stk-push' %}"
+       data-status-url="/api/payments/0/status/"
+       data-booking-url="{% url 'bookings:detail' booking.reference %}"
+       data-ticket-url="{% url 'bookings:ticket' booking.reference %}">
+    <div class="mpesa-logo">M-PESA</div>
+
+    <div data-state="idle" class="stack">
+      <h3>Enter your Safaricom number</h3>
+      <label>Phone number
+        <input type="tel" id="phone" value="{{ booking.contact_phone }}" placeholder="0712 345 678" inputmode="tel" autocomplete="tel">
+      </label>
+      <button class="btn btn-mpesa btn-lg" id="pay-btn" type="button">Pay KES {{ booking.total_amount|floatformat:0 }}</button>
+      <p class="muted small">You will get an M-Pesa prompt on your phone. Enter your PIN to complete the payment.</p>
+    </div>
+
+    <div data-state="waiting" class="center stack" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <h3>Check your phone 📱</h3>
+      <p>We sent an M-Pesa prompt to <b id="shown-phone"></b>.<br>Enter your PIN to confirm KES {{ booking.total_amount|floatformat:0 }}.</p>
+      <p class="muted small">Waiting for confirmation… <span id="countdown"></span></p>
+    </div>
+
+    <div data-state="success" class="center stack" hidden>
+      <div class="big-emoji">✅</div><h3>Payment received!</h3>
+      <p>M-Pesa receipt: <b id="receipt">-</b></p><p class="muted">Taking you to your ticket…</p>
+    </div>
+
+    <div data-state="failed" class="center stack" hidden>
+      <div class="big-emoji">⚠️</div><h3>Payment not completed</h3>
+      <p id="fail-msg">The payment did not go through.</p>
+      <button class="btn btn-mpesa" id="retry-btn" type="button">Try again</button>
+    </div>
+    <div class="alert alert-error" id="pay-error" hidden></div>
+  </div>
+
+  <aside class="panel summary">
+    <h3>Order summary</h3>
+    <p><b>{{ booking.flight.flight_number }}</b> · {{ booking.flight.origin.code }} → {{ booking.flight.destination.code }}</p>
+    <p class="muted">{{ booking.flight.departure_time|date:"D, d M Y · H:i" }} · {{ booking.get_cabin_display }}</p>
+    <hr>
+    {% for p in booking.passengers.all %}<div class="sum-row"><span>{{ p.full_name }}</span></div>{% endfor %}
+    <div class="sum-row total"><span>Total</span><span>KES {{ booking.total_amount|floatformat:0 }}</span></div>
+  </aside>
+</section>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/payment.js' %}"></script>{% endblock %}

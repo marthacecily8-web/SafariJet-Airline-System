@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}E-ticket {{ booking.reference }} - SafariJet{% endblock %}
+{% block content %}
+<section class="container section">
+  {% with f=booking.flight %}
+  <div class="ticket">
+    <div class="ticket-main">
+      <div class="ticket-top"><span class="brand-text">Safari<b>Jet</b></span><span>BOARDING PASS · {{ booking.get_cabin_display|upper }}</span></div>
+      <div class="ticket-route">
+        <div><small>FROM</small><strong>{{ f.origin.code }}</strong><span>{{ f.origin.city }}</span></div>
+        <div class="plane">✈</div>
+        <div><small>TO</small><strong>{{ f.destination.code }}</strong><span>{{ f.destination.city }}</span></div>
+      </div>
+      <div class="ticket-grid">
+        <div><small>FLIGHT</small><b>{{ f.flight_number }}</b></div>
+        <div><small>DATE</small><b>{{ f.departure_time|date:"d M Y" }}</b></div>
+        <div><small>DEPARTS</small><b>{{ f.departure_time|time:"H:i" }}</b></div>
+        <div><small>ARRIVES</small><b>{{ f.arrival_time|time:"H:i" }}</b></div>
+      </div>
+      <div class="ticket-pax">
+        {% for p in booking.passengers.all %}<div><small>PASSENGER {{ forloop.counter }}</small><b>{{ p.full_name|upper }}</b></div>{% endfor %}
+      </div>
+    </div>
+    <div class="ticket-stub">
+      <small>BOOKING REF</small><strong>{{ booking.reference }}</strong>
+      <div class="barcode" aria-hidden="true"></div>
+      <small>Arrive 90 min before departure<br>Bring your ID / passport</small>
+    </div>
+  </div>
+  {% endwith %}
+  <p class="center no-print"><button class="btn btn-primary" data-print>Print ticket</button>
+    <a class="btn btn-ghost" href="{% url 'bookings:detail' booking.reference %}">Back to booking</a></p>
+</section>
+{% endblock %}
