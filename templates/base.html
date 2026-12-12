@@ -26,7 +26,7 @@
         {% if user.is_authenticated %}
           <a href="{% url 'bookings:my_bookings' %}">My trips</a>
         {% endif %}
-        <a href="/api/docs/" target="_blank" rel="noopener">API</a>
+        
         {% if user.is_authenticated %}
           <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">{% csrf_token %}
             <button class="btn btn-ghost btn-sm" type="submit">Log out ({{ user.first_name|default:user.username }})</button>
